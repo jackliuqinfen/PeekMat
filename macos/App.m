@@ -112,7 +112,7 @@ extern BOOL PMTestWallpaper(void);
     _panel.contentView = _view;
     [self installMenu];
     if (_testing) {
-        [self runSmoke:args[2]];
+        dispatch_async(dispatch_get_main_queue(), ^{ [self runSmoke:args[2]]; });
         return;
     }
     [self refresh:nil];
@@ -420,6 +420,43 @@ extern BOOL PMTestWallpaper(void);
     [self paint];
 }
 
+// Inspect only the image fed to our own panel. No screen recording access.
+- (NSData *)framePixels {
+    CGImageRef frame = (__bridge CGImageRef)_view.layer.contents;
+    if (!frame) return nil;
+    return CFBridgingRelease(CGDataProviderCopyData(CGImageGetDataProvider(frame)));
+}
+- (BOOL)checkPanelFrames {
+    PMBox b;
+    if (!pm_box(&b)) return NO;
+    int w = MIN(b.w, (int)(360*_scale)), h = MIN(b.h, (int)(240*_scale));
+    if (!pm_place(b.x,b.y,w,h,0) || !pm_box(&b)) return NO;
+    [self paint];
+    NSData *idle = [self framePixels];
+    if (idle.length != (NSUInteger)b.w*b.h*4) return NO;
+    _light = NSMakePoint(b.x+b.w/2, b.y+b.h/2);
+    _glow = 1;
+    [self paint];
+    NSData *lit = [self framePixels];
+    if (lit.length != idle.length || [lit isEqualToData:idle]) return NO;
+    int inset = (int)(20*_scale);
+    if (!pm_begin(b.x+inset,b.y+inset,0)) return NO;
+    for (int i=1; i<=18; ++i) {
+        if (pm_step(b.x+inset+i*b.w/30,b.y+inset+i*b.h/30,1.f/30) != 1) return NO;
+    }
+    [self paint];
+    if (!pm_box(&b) || b.pad <= 0) return NO;
+    NSData *lifted = [self framePixels];
+    int stride = b.w+2*b.pad;
+    if (lifted.length != (NSUInteger)stride*(b.h+2*b.pad)*4) return NO;
+    const uint32_t *pixels = lifted.bytes;
+    if ((pixels[(b.pad+inset)*stride+b.pad+inset] >> 24) == 255) return NO;
+    pm_release();
+    for (int i=0; i<24; ++i) if (pm_step(0,0,1.f/30) < 0) return NO;
+    _glow = 0;
+    [self paint];
+    return pm_box(&b) && b.pad == 0 && [[self framePixels] isEqualToData:idle];
+}
 - (void)runSmoke:(NSString *)identifier {
     BOOL core = PMTestCore(), bitmap = PMTestWallpaper();
     BOOL ok = core && bitmap;
@@ -432,7 +469,8 @@ extern BOOL PMTestWallpaper(void);
                                _area.size.width,_area.size.height) && pm_place(130,140,510,330,0);
         if (_ready) { [self paint]; [_panel orderFrontRegardless]; }
     }
-    ok = ok && _ready && _status.button && _panel.visible && _view.layer.contents &&
+    BOOL frames = _ready && [self checkPanelFrames];
+    ok = ok && frames && _status.button && _panel.visible && _view.layer.contents &&
          _panel.level < NSNormalWindowLevel && !_panel.hasShadow;
     if (ok) {
         [self toggle:nil];
@@ -449,8 +487,8 @@ extern BOOL PMTestWallpaper(void);
     }
     NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:
         [@"PeekMat-smoke-" stringByAppendingString:identifier]];
-    NSString *report = [NSString stringWithFormat:@"%@ AppKit panel %d, renderer %d, ImageIO %d, system wallpaper %@, hotkey %@",
-        ok ? @"PASS" : @"FAIL", (int)_panel.visible, core, bitmap, systemImageLoaded ? @"loaded" : @"unavailable (fixture used)",
+    NSString *report = [NSString stringWithFormat:@"%@ AppKit panel %d, renderer %d, ImageIO %d, hover/peel/restore %d, system wallpaper %@, hotkey %@",
+        ok ? @"PASS" : @"FAIL", (int)_panel.visible, core, bitmap, frames, systemImageLoaded ? @"loaded" : @"unavailable (fixture used)",
         _hotkey ? @"registered" : @"unavailable"];
     [report writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:NULL];
     dispatch_async(dispatch_get_main_queue(), ^{ [NSApp terminate:nil]; });

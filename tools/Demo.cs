@@ -17,7 +17,7 @@ namespace PeekMat
         private const int MatW = 648, MatH = 516, MatY = 169;
         private const int FirstX = 113, LastX = 821;
         private static readonly Size MatSize = new Size(MatW, MatH);
-        private static readonly Glass Pane = new Glass(MatSize, Finish.Liquid, 1.65f);
+        private static readonly Glass Pane = new Glass(MatSize, Finish.Soft, 1.44f);
         private static readonly int[] Wall = new int[W*H], Desktop = new int[W*H];
         private static readonly Backdrop Source = new Backdrop(new Rectangle(0,0,W,H), Wall);
         private static readonly string[] Labels = { "Projects", "Photos", "Archive", "Design",
@@ -204,44 +204,114 @@ namespace PeekMat
             string label;
             double start,end;
             if(t<3.38) { start=0;end=3.38;label=zh?"把桌面图标藏进壁纸里":"Slide the mat over the icons"; }
-            else if(t<5.42) { start=3.38;end=5.42;label=zh?"鼠标移开，桌垫也隐形":"Move away and the mat disappears"; }
-            else if(t<7.66) { start=5.42;end=7.66;label=zh?"悬停时，反光跟着鼠标走":"Hover to catch the light"; }
-            else if(t<10.48) { start=7.66;end=10.48;label=(zh?"悬停透明度    ":"Hover transparency    ")+transparency+"%"; }
-            else { start=10.48;end=Duration+1;label=zh?"文件都在原处":"Everything is still in place"; }
+            else if(t<5.23) { start=3.38;end=5.23;label=zh?"鼠标移开，桌垫隐形":"Move away and the mat disappears"; }
+            else if(t<6.61) { start=5.23;end=6.61;label=zh?"悬停，光就出现了":"Hover to catch the light"; }
+            else if(t<9.05) { start=6.61;end=9.05;label=zh?"拉开一角，松手自动铺平":"Pull a corner to peek, then let go"; }
+            else if(t<11.52) { start=9.05;end=11.52;label=(zh?"悬停透明度    ":"Hover transparency    ")+transparency+"%"; }
+            else { start=11.52;end=Duration+1;label=zh?"文件都在原处":"Everything is still in place"; }
             double alpha=(start==0?1:Range(t,start,start+.2))*(1-Range(t,end-.16,end));
             Label(g,label,W/2,779,40,true,true,Byte(255*alpha));
-            string key=t<7.66?"":t<10.48?(zh?"Ctrl  +  滚轮":"Ctrl  +  Scroll"):"Ctrl  +  Alt  +  M";
+            string key=t<9.05?"":t<11.52?(zh?"Ctrl  +  滚轮":"Ctrl  +  Scroll"):
+                (zh?"Windows  Ctrl + Alt + M      /      Mac  Control + Option + M":"Windows  Ctrl + Alt + M      /      Mac  Control + Option + M");
             if(key.Length>0)
                 Label(g,key,W/2,835,25,false,true,Byte(217*alpha));
+        }
+
+        private static readonly int Pad=Pane.Sheet.Margin;
+        private static readonly int[] Moving=new int[(MatW+2*Pad)*(MatH+2*Pad)];
+        private static SoftBody body;
+        private static int step=-1, phase;
+
+        private static int BoxX(double t)
+        {
+            return (int)Math.Round(FirstX+(LastX-FirstX)*Range(t,.48,2.44));
+        }
+
+        private static Point Fingertip(double t)
+        {
+            double away=Range(t,2.88,3.75), enter=Range(t,4.75,5.86), reach=Range(t,5.8,6.54);
+            double pull=Range(t,6.66,7.79), turn=Range(t,8.36,9.24);
+            double leave=Range(t,11,11.91), back=Range(t,12.78,13.86);
+            double x=BoxX(t)+322-542*away+559*enter+277*reach-486*pull+192*turn-732*leave+24*back;
+            double y=MatY+229+162*away-118*enter-241*reach+362*pull-154*turn+207*leave-192*back;
+            y-=65*Math.Sin(enter*Math.PI)+30*Math.Sin(pull*Math.PI);
+            return new Point((int)Math.Round(x),(int)Math.Round(y));
+        }
+
+        // Advance skipped frames too, so stills use the same cloth trajectory as the movie.
+        private static void Simulate(double t)
+        {
+            int frame=(int)Math.Round(t*Fps);
+            while(step<frame)
+            {
+                double now=(double)++step/Fps;
+                int next=now<.33?0:now<3.22?1:now<6.6?0:now<9.03?2:0;
+                if(phase!=next)
+                {
+                    phase=next;
+                    body=phase==0?null:new SoftBody(MatSize,1.44f,
+                        phase==1?new Point(322,229):new Point(MatW-32,32));
+                }
+                if(body==null)continue;
+                if(now>=(phase==1?2.5:8.3))body.Release();
+                Point p=Fingertip(now), last=Fingertip(now-1.0/Fps);
+                if(!body.Dropping)
+                    body.Translation(phase==1?new Point(BoxX(now)-FirstX,0):
+                        new Point(p.X-LastX-MatW+32,p.Y-MatY-32));
+                body.Advance(1f/Fps,phase==1?new Point(BoxX(now)-FirstX,0):Point.Empty,
+                    body.Dropping?PointF.Empty:new PointF(p.X-last.X,p.Y-last.Y));
+                if(body.Done)body=null;
+            }
+        }
+
+        private static int Over(int src,int dest)
+        {
+            int a=(int)((uint)src>>24);
+            if(a==255)return src;
+            if(a==0)return dest;
+            int d=255-a;
+            int rb=(((dest&0xff00ff)*d)>>8)&0xff00ff;
+            int g=(((dest&0xff00)*d)>>8)&0xff00;
+            return src+rb+g;
         }
 
         private static void Compose(int[] canvas, Graphics g, double t)
         {
             Array.Copy(Desktop,canvas,Desktop.Length);
-            double k=Range(t,.48,2.44);
-            int x=(int)Math.Round(FirstX+(LastX-FirstX)*k);
-            double out1=Range(t,2.66,3.65), in1=Range(t,4.74,5.89), along=Range(t,5.86,7.53);
-            double leaving=Range(t,9.79,10.65), back=Range(t,11.97,13.46);
-            double px=x+319 + k*8-543*out1+376*in1+337*along-721*leaving+58*back;
-            double py=MatY+227+168*out1-263*in1+197*along
-                -92*Math.Sin(along*Math.PI)+145*leaving-233*back;
-            int transparency=72-5*(int)Math.Round(9*Range(t,7.92,8.52))+5*(int)Math.Round(10*Range(t,8.99,9.63));
-            bool covered=t<10.96 || t>=12.88;
-            bool over=Pane.Contains(new Point((int)px-x,(int)py-MatY));
-            if(covered)
+            Simulate(t);
+            int x=BoxX(t);
+            Point p=Fingertip(t);
+            int transparency=72-5*(int)Math.Round(9*Range(t,9.35,9.96))+5*(int)Math.Round(9*Range(t,10.3,10.92));
+            if(t<12.02)
             {
-                float power=over?(float)(t>4.7?Range(t,5.23,5.39):1):0;
-                Pane.Draw(Source,new Point(x,MatY),new PointF((float)(px-x),(float)(py-MatY)),power,transparency);
-                for(int y=0;y<MatH;y++)
-                for(int u=0;u<MatW;u++)
+                int[] colors=Pane.Pixels;
+                int margin=0;
+                if(body!=null)
                 {
-                    int color=Pane.Pixels[y*MatW+u];
-                    if(color!=0)canvas[(y+MatY)*W+x+u]=color;
+                    margin=Pad;
+                    colors=Moving;
+                    Pane.Sheet.Draw(Source,new Point(x,MatY),body.Tip,1,transparency,Moving,Pad,body);
+                }
+                else
+                {
+                    Point local=new Point(p.X-x,p.Y-MatY);
+                    float power=Pane.Contains(local)?(float)(t>4.7?Range(t,5.22,5.38):1):0;
+                    Pane.Draw(Source,new Point(x,MatY),local,power,transparency);
+                }
+                int width=MatW+2*margin;
+                for(int v=0;v<MatH+2*margin;v++)
+                for(int u=0;u<width;u++)
+                {
+                    int dx=x+u-margin,dy=MatY+v-margin;
+                    if(dx<0||dx>=W||dy<0||dy>=H)continue;
+                    int index=dy*W+dx;
+                    canvas[index]=Over(colors[v*width+u],canvas[index]);
                 }
             }
             Caption(g,t,transparency);
-            float pressed=(float)(Range(t,.25,.45)*(1-Range(t,2.44,2.61)));
-            Pointer(g,(float)px,(float)py,pressed);
+            float pressed=(float)(Range(t,.25,.4)*(1-Range(t,2.5,2.63))+
+                                   Range(t,6.49,6.61)*(1-Range(t,8.3,8.43)));
+            Pointer(g,p.X,p.Y,pressed);
             g.Flush(FlushIntention.Sync);
         }
 
@@ -262,7 +332,7 @@ namespace PeekMat
                 {
                     string folder=args[target+1];
                     Directory.CreateDirectory(folder);
-                    foreach(double t in new double[]{0,1.52,2.52,4.10,5.88,7.24,8.6,9.66,11.44,13.80})
+                    foreach(double t in new double[]{0,1.52,2.52,4.10,5.88,7.24,7.96,8.6,9.96,11.90,13.80})
                     {
                         Compose(canvas,g,t);
                         b.Save(Path.Combine(folder,((int)Math.Round(t*100)).ToString("D4")+".png"),ImageFormat.Png);

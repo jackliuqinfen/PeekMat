@@ -6,6 +6,8 @@ $dist = Join-Path $root 'dist'
 $exe = Join-Path $bin 'PeekMat.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw 'Run .\build.ps1 -Test before packaging.' }
 $version = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion -replace '\.0$',''
+$manifest = [xml](Get-Content -LiteralPath "$root\app.manifest" -Raw)
+if ($manifest.assembly.assemblyIdentity.version -ne "$version.0") { throw 'Build and manifest versions differ.' }
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 if (-not $WixBin) {
     $zip = Join-Path $bin 'wix314-binaries.zip'

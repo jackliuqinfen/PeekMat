@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="PeekMat" Language="1033" Version="$(var.Version)"
+  <!-- Keep the product code across rebuilds of this version. Change it for the next major upgrade. -->
+  <Product Id="5A086ED1-F7A2-4901-852F-0AC88E7508C5" Name="PeekMat" Language="1033" Version="$(var.Version)"
            Manufacturer="jackliuqinfen" UpgradeCode="3013AC95-820A-46AF-9704-114F9BDE88BC">
     <Package InstallerVersion="500" InstallScope="perUser" InstallPrivileges="limited"
              Platform="x64" Compressed="yes" Description="PeekMat desktop mat"/>

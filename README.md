@@ -1,55 +1,68 @@
 # PeekMat
 
-**Hide a few Windows desktop icons and keep the wallpaper.** Drag a sheet of glass over a group of folders. Move the pointer away and the edges, reflections and icons disappear together.
+**Hide a few desktop icons without covering up your wallpaper.** Slide a clear mat over a cluster of folders and move the pointer away. Hover to catch the light. Pull a rounded corner inward to peek underneath, then let go.
 
-[Download for Windows x64](https://github.com/jackliuqinfen/PeekMat/releases/latest/download/PeekMat-win-x64.zip) · [简体中文](README.zh-CN.md) · [Release notes](https://github.com/jackliuqinfen/PeekMat/releases/latest)
+[简体中文](README.zh-CN.md) · [Release notes](https://github.com/jackliuqinfen/PeekMat/releases/latest) · [MIT license](LICENSE)
 
-![A glass mat slides over nine folders. It disappears when the pointer leaves, reflects light on hover, and lifts to reveal the folders.](docs/demo.webp)
+![A soft mat slides over nine folders, disappears into the wallpaper and curls back to reveal the folders.](docs/demo.webp)
 
-*The demo uses PeekMat's renderer with a generated wallpaper and nine sample folders.*
+*The demo uses PeekMat's renderer, a generated wallpaper and nine sample folders.*
 
-## Get started
+## Download
 
-1. Extract the ZIP and run **PeekMat.exe**. There's no installer or administrator prompt. The first release is unsigned, so Windows may display a warning.
-2. Move the pointer near the middle of the desktop to find the mat. Drag it over the icons you want to cover.
-3. Press **Ctrl + Alt + M** or click the tray icon to lift the mat. Click or press again to put it back. You can open the uncovered folders normally.
+| Platform | Package | Install |
+| --- | --- | --- |
+| Windows x64 | [Windows installer (.msi)](https://github.com/jackliuqinfen/PeekMat/releases/latest/download/PeekMat-win-x64.msi) | Install for your account and launch PeekMat from Start. |
+| Windows x64 | [Portable (.zip)](https://github.com/jackliuqinfen/PeekMat/releases/latest/download/PeekMat-win-x64.zip) | Extract the ZIP and run **PeekMat.exe**. |
+| macOS 14+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/jackliuqinfen/PeekMat/releases/latest/download/PeekMat-macOS-universal.dmg) | Drag **PeekMat** to **Applications**, eject the image, then open the installed app. |
 
-| Action | Control |
-| --- | --- |
-| Move the mat | Drag the middle |
-| Resize | Drag an edge or corner |
-| Choose liquid glass, polished acrylic or thin PVC | Right-click the mat or its tray icon |
-| Adjust the reflection | Use the **Hover transparency** slider or hold **Ctrl** and scroll over the mat |
-| Find a lost mat | Run the app again or use **Move pointer to mat** in the tray menu |
-| Stop covering icons | Choose **Quit PeekMat** in the tray menu |
+Windows needs .NET Framework 4.8. The Mac app includes its runtime. Quit any running copy and other desktop covers before installing.
 
-Hover transparency starts at **72%**. Higher values make the glass clearer. At **100%** the reflection disappears even on hover. The covered icons stay hidden at every setting. If another app owns the shortcut, use the tray icon.
+The Windows binaries are unsigned. The Mac app is ad hoc signed and lacks Developer ID signing and Apple notarization. Your OS may warn or block the first launch. Check the [release hashes](https://github.com/jackliuqinfen/PeekMat/releases/latest/download/SHA256SUMS.txt) and review [Apple's guidance](https://support.apple.com/en-us/102445) before opening downloaded software.
 
-## What happens to my files?
+## How to use it
 
-The mat is a visual cover. Your files remain accessible in Explorer and through search. Anyone who moves or quits the mat can see the icons.
+Hover near the center of your desktop. Drag the middle over the icons you want to hide. To open a folder, lift the whole mat using the shortcut or menu.
 
-PeekMat asks Windows to draw the wallpaper into memory with [PaintDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-paintdesktop). It copies the matching screen coordinates to a [layered window](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-updatelayeredwindow) above the icons. Only the hover effect bends or tints those pixels. The app never scans the Desktop folder, captures other windows, or connects to a server.
+| Action | Windows | macOS |
+| --- | --- | --- |
+| Lift or replace the whole mat | **Ctrl + Alt + M** or click the tray icon | **Control + Option + M** or use the menu bar |
+| Peek and release | Pull an edge or corner inward in **Flexible PVC rug** mode | Same |
+| Move or resize | Drag the middle to move. Hold **Shift** and drag an edge to resize. | Same |
+| Change material, adjust transparency or quit | Right-click the mat or tray icon | Right-click the mat or click the menu bar icon |
+| Adjust transparency over the mat | **Ctrl** + scroll | **Control** + scroll, when available |
+| Find the mat | Run PeekMat again to move your pointer to it. | Choose **Center mat** from the menu bar. |
 
-The location, size, material and hover transparency are saved in `%LOCALAPPDATA%\PeekMat\placement.txt`. To reset, quit the app and remove that file. To uninstall, quit and delete the extracted folder and preferences.
+Choose flexible PVC, liquid glass, polished acrylic or clear film. **Hover transparency** starts at **72%**. Higher values soften the reflections. At **100%** they disappear even on hover. Icons stay covered at every setting. If a shortcut is taken, use the menu.
 
-## Compatibility
+## Files, privacy and limitations
 
-- Tested on Windows 11 x64 with .NET Framework 4.8 and a single display using a static Windows wallpaper.
-- One mat fits on one display at a time. Mixed DPI, multiple physical monitors and Windows 10 haven't been verified on hardware.
-- Live wallpaper apps and third-party desktop layers may show a different surface. If you change the Windows background and notice a mismatch, choose **Refresh wallpaper**. Quit other desktop covers before starting PeekMat.
+Your files stay in place and remain accessible in Explorer, Finder and search. Anyone can lift the mat. Do not rely on it to protect sensitive files.
 
-## Build and test
+PeekMat draws a desktop-level window using the matching part of the wallpaper. Windows supplies the image via [PaintDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-paintdesktop). The Mac app reads the image selected in macOS or a picture you choose. It does not change the system wallpaper. The app does not enumerate desktop items, capture other windows or send usage data.
 
-Run in PowerShell on Windows x64. The build uses the .NET Framework compiler included with Windows. It needs no NuGet packages or separate .NET SDK.
+- A static wallpaper works best. Live wallpapers, changing light/dark variants, custom crops and third-party desktop layers may leave visible seams. Reload the wallpaper from the menu after changing it. On Mac, use **Choose matching image** if macOS doesn't return the picture. A manual selection lasts for the current session.
+- Use one mat on one display at a time. macOS currently targets the primary display. Windows 11 x64 with a single static desktop was checked locally. Multi-monitor and mixed-DPI hardware configurations remain unverified.
+- The [Windows test](.github/workflows/windows.yml) checks rendering, installation, launch, exit and uninstall. The [macOS test](.github/workflows/macos.yml) mounts the same DMG on Apple silicon and Intel macOS 15 runners and launches a copied app after ejecting the image. It checks the window, image loading, controls and renderer. A visual comparison on a physical Mac is still pending.
+
+To uninstall, quit first. Remove the MSI through **Installed apps**, delete the extracted portable folder or move the Mac app to the Trash. Position, size, finish and transparency are saved separately in `%LOCALAPPDATA%\PeekMat\placement.txt` on Windows and in the `io.github.jackliuqinfen.PeekMat` user defaults domain on macOS.
+
+## Build from source
+
+Run on Windows x64 in PowerShell. The app builds with the included .NET Framework compiler. The packaging step downloads a hash-checked WiX Toolset archive or accepts a local WiX 3.14.1 directory via `-WixBin`.
 
 ```powershell
 .\build.ps1 -Test
-.\bin\PeekMat.exe
+.\windows\package.ps1
 ```
 
-The tests check pixel identity at rest, pointer-dependent lighting, transparency, geometry, DPI scaling and settings. To generate sample frames with the same renderer, run `.\build.ps1 -Demo` and then `.\bin\PeekMat.Demo.exe --stills .\bin\stills`. Add `--zh` for Chinese captions.
+On macOS, use Xcode, the .NET 10 SDK and Python 3 for the launch test. AppKit hosts the same C# renderer compiled to a universal native library. The script signs locally with an ad hoc identity.
 
-The idea of covering icons with a movable rug was inspired by [Desktop Carpet](https://desktopcarpet.com/). PeekMat is an independent implementation.
+```bash
+bash script/build_and_run.sh --package
+bash macos/test-dmg.sh
+```
 
-[MIT license](LICENSE)
+Both platforms write packages to `dist/`. The shared tests cover wallpaper pixels, lighting, rounded corners, folding, settling, scaling and settings. On Windows, build the demo with `.\build.ps1 -Demo`, then run `.\bin\PeekMat.Demo.exe --stills .\bin\stills` to generate sample frames.
+
+The movable rug idea was inspired by [Desktop Carpet](https://desktopcarpet.com/). PeekMat is an independent implementation.

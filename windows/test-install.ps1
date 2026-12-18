@@ -22,14 +22,16 @@ if ((Get-FileHash "$portable\PeekMat.exe").Hash -ne $expected) { throw 'Portable
 Invoke-PeekMatInstaller 'i'
 try {
     if ((Get-FileHash $exe).Hash -ne $expected) { throw 'Installed executable changed.' }
+    $version = (Get-ItemProperty -LiteralPath 'HKCU:\Software\PeekMat').InstalledVersion
+    if ("$version.0" -ne (Get-Item -LiteralPath $exe).VersionInfo.FileVersion) { throw 'Version mismatch.' }
     $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
     if ($target -ne $exe) { throw 'Start menu shortcut is missing or points to another executable.' }
-    $app = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+    $app = Start-Process -FilePath $target -PassThru -WindowStyle Hidden
     Start-Sleep -Seconds 3
     if ($app.HasExited) { throw 'PeekMat exited early.' }
     Start-Process -FilePath $exe -ArgumentList '--quit' -Wait -WindowStyle Hidden
     if (-not $app.WaitForExit(10000) -or $app.ExitCode -ne 0) { throw 'Could not close the installed app cleanly.' }
-    Write-Host "Installed app launched and quit. SHA-256 $expected"
+    Write-Host "Installed app $version launched and quit. SHA-256 $expected"
 } finally {
     if ($app -and -not $app.HasExited) { $app.Kill(); $app.WaitForExit() }
     Invoke-PeekMatInstaller 'x'
