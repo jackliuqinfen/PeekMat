@@ -421,7 +421,8 @@ extern BOOL PMTestWallpaper(void);
 }
 
 - (void)runSmoke:(NSString *)identifier {
-    BOOL ok = PMTestCore() && PMTestWallpaper();
+    BOOL core = PMTestCore(), bitmap = PMTestWallpaper();
+    BOOL ok = core && bitmap;
     [self refresh:nil];
     BOOL systemImageLoaded = _ready;
     if (!_ready && _screen) {
@@ -448,10 +449,10 @@ extern BOOL PMTestWallpaper(void);
     }
     NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:
         [@"PeekMat-smoke-" stringByAppendingString:identifier]];
-    NSString *report = [NSString stringWithFormat:@"%@ AppKit + renderer, system wallpaper %@, hotkey %@",
-        ok ? @"PASS" : @"FAIL", systemImageLoaded ? @"loaded" : @"unavailable (fixture used)",
+    NSString *report = [NSString stringWithFormat:@"%@ AppKit panel %d, renderer %d, ImageIO %d, system wallpaper %@, hotkey %@",
+        ok ? @"PASS" : @"FAIL", (int)_panel.visible, core, bitmap, systemImageLoaded ? @"loaded" : @"unavailable (fixture used)",
         _hotkey ? @"registered" : @"unavailable"];
-    [report writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [report writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:NULL];
     dispatch_async(dispatch_get_main_queue(), ^{ [NSApp terminate:nil]; });
 }
 @end

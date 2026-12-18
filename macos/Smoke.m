@@ -65,7 +65,7 @@ BOOL PMTestWallpaper(void) {
     NSData *png = [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
     if (![png writeToURL:url atomically:YES]) return NO;
     BOOL ok = PMLoadImage(url,nil,w,h,NSMakeRect(0,0,w,h),1);
-    [NSFileManager.defaultManager removeItemAtURL:url error:nil];
+    [NSFileManager.defaultManager removeItemAtURL:url error:NULL];
     if (!ok || !pm_place(0,0,w,h,0)) return NO;
     NSMutableData *image = [NSMutableData dataWithLength:w*h*4];
     uint32_t *p = image.mutableBytes;

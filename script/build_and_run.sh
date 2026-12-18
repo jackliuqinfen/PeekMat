@@ -44,7 +44,7 @@ for cpu in arm64 x86_64; do
   test -f "$dylib"
   install_name_tool -id '@rpath/PeekMatCore.dylib' "$dylib"
   xcrun clang -arch "$cpu" -mmacosx-version-min=14.0 -Os -fobjc-arc -fblocks -Wall -Wextra \
-    -Wno-unused-parameter -Wno-deprecated-declarations -Wno-incompatible-pointer-types \
+    -Wno-unused-parameter \
     macos/App.m macos/Wallpaper.m macos/Smoke.m "$dylib" \
     -framework Cocoa -framework Carbon -framework QuartzCore -framework ImageIO \
     -framework UniformTypeIdentifiers -Wl,-rpath,@executable_path/../Frameworks \
@@ -53,7 +53,7 @@ done
 for component in MacOS/PeekMat Frameworks/PeekMatCore.dylib; do
   file="$(basename "$component")"
   lipo -create "$build/arm64/$file" "$build/x86_64/$file" -output "$contents/$component"
-  lipo -verify_arch arm64 x86_64 "$contents/$component"
+  lipo "$contents/$component" -verify_arch arm64 x86_64
   lipo -info "$contents/$component"
 done
 codesign --force --sign - --timestamp=none "$contents/Frameworks/PeekMatCore.dylib"
