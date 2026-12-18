@@ -1,0 +1,25 @@
+PeekMat 1.1.1  |  macOS 14+  |  Apple silicon and Intel  |  MIT
+https://github.com/jackliuqinfen/PeekMat
+
+把 PeekMat.app 拖到「应用程序」，推出磁盘映像，然后从应用程序启动。
+程序仅作本地签名，未经 Apple 开发者 ID 签名或公证。系统可能阻止首次打开。
+请先核实下载来源与 SHA-256。Apple 说明 https://support.apple.com/zh-cn/102445
+
+在主显示器中间悬停，抓边角往里拉可以查看图标，松手自动铺平。
+拖动中间可以移动，按住 Shift 拖边缘可以改变大小。
+右键桌垫或点菜单栏图标可换材质、调悬停透明度或退出。
+按 Control + Option + M 或用菜单掀开桌垫，再按一次盖回。
+适合静态壁纸。如果无法自动读取，请在菜单选择相同的图片。
+这只是视觉遮挡。文件留在原处，任何人都能掀开桌垫。
+
+Drag PeekMat.app to Applications, eject the disk image, then open the installed app.
+The app has an ad hoc signature, without Developer ID or Apple notarization.
+macOS may block first launch. Verify the release and its SHA-256 before opening it.
+Apple guidance https://support.apple.com/en-us/102445
+
+Hover near the middle of the primary display. Pull a corner in and release to peek.
+Drag the center to move. Hold Shift and drag an edge to resize.
+Right-click or use the menu bar icon for materials, hover transparency and Quit.
+Control + Option + M or the menu toggles the cover.
+Use a static wallpaper. If needed, choose the same picture from the menu.
+Files remain in place. Anyone can lift the mat.
