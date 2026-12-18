@@ -1,8 +1,9 @@
-PeekMat 1.0.0   |   Windows x64
+PeekMat 1.1.1   |   Windows x64   |   MIT
 https://github.com/jackliuqinfen/PeekMat
 
-解压后运行 PeekMat.exe，在桌面中间移动鼠标，找到隐形桌垫。
-拖中间移动，拖四边或角调整大小。右键切换材质，或调节「悬停透明度」。
+运行 MSI 安装后从开始菜单打开 PeekMat，或解压 ZIP 并运行 PeekMat.exe，在桌面中间移动鼠标，找到隐形桌垫。
+右键选择「柔软 PVC 地毯」。抓住边角往里拉，露出下面的文件夹，松手自然铺回。
+拖中间移动整张地毯。按住 Shift 拖边角调整大小。右键切换材质或调节「悬停透明度」。
 在桌垫上按住 Ctrl 滚动滚轮，可以直接看透明度变化。100% 会关闭所有反光。
 
 按 Ctrl + Alt + M 或单击托盘图标，掀开或盖回桌垫。
@@ -11,12 +12,14 @@ https://github.com/jackliuqinfen/PeekMat
 
 文件都在原位，任何人都可以掀开桌垫。请勿用于保密。
 建议使用 Windows 11 x64、.NET Framework 4.8、系统静态壁纸。
-当前程序未签名。设置保存在 %LOCALAPPDATA%\PeekMat\placement.txt。
+安装包和程序均未签名。设置保存在 %LOCALAPPDATA%\PeekMat\placement.txt。
 
 ---
 
-Extract and run PeekMat.exe. Hover near the middle of your desktop.
-Drag the center to move or the edges to resize. Right-click to pick a finish.
+Install the MSI, then open PeekMat from Start. Or extract the ZIP and run PeekMat.exe. Hover near the middle of your desktop.
+Choose Flexible PVC rug. Pull a corner inward to peek underneath, then let go.
+Drag the body to move the rug. Hold Shift and drag an edge or corner to resize.
+Right-click to choose another finish.
 Adjust hover transparency with Ctrl + scroll or the menu slider.
 100% disables all reflections. Your icons remain covered.
 
@@ -26,5 +29,5 @@ Right-click the tray icon to refresh the wallpaper or quit.
 
 This is a visual cover. Anyone can uncover your icons.
 Use a static Windows wallpaper and quit other desktop covers first.
-Tested on Windows 11 x64 with .NET Framework 4.8. The app is unsigned.
+Tested on Windows 11 x64 with .NET Framework 4.8. The MSI and app are unsigned.
 Settings are stored in %LOCALAPPDATA%\PeekMat\placement.txt.

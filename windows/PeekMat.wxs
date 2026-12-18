@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="PeekMat" Language="1033" Version="$(var.Version)"
+           Manufacturer="jackliuqinfen" UpgradeCode="3013AC95-820A-46AF-9704-114F9BDE88BC">
+    <Package InstallerVersion="500" InstallScope="perUser" InstallPrivileges="limited"
+             Platform="x64" Compressed="yes" Description="PeekMat desktop mat"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PeekMat is already installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="PeekMat.ico" SourceFile="$(var.Root)\assets\PeekMat.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="PeekMat.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/jackliuqinfen/PeekMat"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="UserPrograms" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="PeekMat">
+            <Component Id="DesktopMat" Guid="C5BF0E7B-A992-435C-9B6B-8E509FC869EC" Win64="yes">
+              <File Id="PeekMatExe" Source="$(var.Root)\bin\PeekMat.exe" />
+              <File Id="License" Source="$(var.Root)\LICENSE" />
+              <File Id="QuickStart" Source="$(var.Root)\docs\QuickStart.txt" />
+              <Shortcut Id="StartShortcut" Directory="ProgramMenuFolder" Name="PeekMat"
+                        Target="[#PeekMatExe]" WorkingDirectory="INSTALLDIR"
+                        Icon="PeekMat.ico" IconIndex="0" Advertise="no"/>
+              <RegistryValue Root="HKCU" Key="Software\PeekMat" Name="InstalledVersion"
+                             Type="string" Value="[ProductVersion]" KeyPath="yes" />
+              <RemoveFolder Id="RemoveAppDirectory" Directory="INSTALLDIR" On="uninstall"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Application" Title="PeekMat" Level="1">
+      <ComponentRef Id="DesktopMat"/>
+    </Feature>
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.Root)\bin\license.rtf"/>
+    <UIRef Id="WixUI_Minimal"/>
+  </Product>
+</Wix>

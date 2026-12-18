@@ -1,5 +1,8 @@
 /bin/
 /dist/
+**/bin/
+**/obj/
+.DS_Store
 *.user
 *.suo
 .vs/

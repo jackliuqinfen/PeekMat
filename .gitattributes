@@ -5,3 +5,8 @@
 *.webp binary
 *.png binary
 *.gif binary
+*.m text eol=lf
+*.h text eol=lf
+*.sh text eol=lf
+*.plist text eol=lf
+*.yml text eol=lf
