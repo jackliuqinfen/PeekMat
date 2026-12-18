@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+ <defs>
+  <linearGradient id="back" x2=".35" y2="1">
+   <stop stop-color="#163762"/><stop offset="1" stop-color="#061530"/>
+  </linearGradient>
+  <linearGradient id="pool" x1=".1" y1=".2" x2=".9" y2=".9">
+   <stop stop-color="#74fff1"/><stop offset=".46" stop-color="#37cafa"/><stop offset="1" stop-color="#4d72ff"/>
+  </linearGradient>
+  <linearGradient id="pane" x1=".2" y1="0" x2=".8" y2="1">
+   <stop stop-color="#eeffff" stop-opacity=".98"/><stop offset=".5" stop-color="#9eebff" stop-opacity=".55"/>
+   <stop offset="1" stop-color="#83c4ff" stop-opacity=".32"/>
+  </linearGradient>
+ </defs>
+ <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#back)" stroke="#5f94c6" stroke-width="2.5"/>
+ <path d="M17 77Q13 74 18 71L55 51Q62 47 69 51L110 71Q116 74 110 78L69 102Q63 106 57 102Z" fill="url(#pool)"/>
+ <path d="M17 56L17 60Q17 63 22 66L56 86Q63 90 70 86L108 65Q113 62 113 57L113 53" fill="#1a5d9b" stroke="#c3ffff" stroke-width="3"/>
+ <path d="M20 51L56 32Q62 29 69 32L108 50Q116 54 108 59L69 80Q63 84 57 80L20 59Q13 55 20 51Z" fill="url(#pane)" stroke="#e7ffff" stroke-width="4"/>
+ <path d="M94 9C96 24 99 30 114 32C100 34 96 39 94 54C91 39 87 35 73 32C88 29 91 24 94 9Z" fill="white"/>
+</svg>

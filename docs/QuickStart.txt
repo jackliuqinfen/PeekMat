@@ -1,0 +1,30 @@
+PeekMat 1.0.0   |   Windows x64
+https://github.com/jackliuqinfen/PeekMat
+
+解压后运行 PeekMat.exe，在桌面中间移动鼠标，找到隐形桌垫。
+拖中间移动，拖四边或角调整大小。右键切换材质，或调节「悬停透明度」。
+在桌垫上按住 Ctrl 滚动滚轮，可以直接看透明度变化。100% 会关闭所有反光。
+
+按 Ctrl + Alt + M 或单击托盘图标，掀开或盖回桌垫。
+找不到时，重新运行 PeekMat.exe，指针会移到桌垫中心。
+右键托盘图标可刷新壁纸或退出。使用前请退出其他桌面遮盖工具。
+
+文件都在原位，任何人都可以掀开桌垫。请勿用于保密。
+建议使用 Windows 11 x64、.NET Framework 4.8、系统静态壁纸。
+当前程序未签名。设置保存在 %LOCALAPPDATA%\PeekMat\placement.txt。
+
+---
+
+Extract and run PeekMat.exe. Hover near the middle of your desktop.
+Drag the center to move or the edges to resize. Right-click to pick a finish.
+Adjust hover transparency with Ctrl + scroll or the menu slider.
+100% disables all reflections. Your icons remain covered.
+
+Press Ctrl + Alt + M or click the tray icon to uncover or cover the files.
+Run PeekMat.exe again to move the pointer to the mat.
+Right-click the tray icon to refresh the wallpaper or quit.
+
+This is a visual cover. Anyone can uncover your icons.
+Use a static Windows wallpaper and quit other desktop covers first.
+Tested on Windows 11 x64 with .NET Framework 4.8. The app is unsigned.
+Settings are stored in %LOCALAPPDATA%\PeekMat\placement.txt.
