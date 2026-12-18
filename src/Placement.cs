@@ -67,7 +67,7 @@ namespace PeekMat
     {
         private readonly string path;
         internal Rectangle Bounds;
-        internal Finish Finish = Finish.Liquid;
+        internal Finish Finish = Finish.Soft;
         internal int Transparency = 72;
 
         internal Preferences(string path) { this.path = path; }
@@ -86,7 +86,7 @@ namespace PeekMat
                     w < 64 || w > 32768 || h < 64 || h > 32768) return;
                 Bounds = new Rectangle(x, y, w, h);
                 Finish = pieces[4] == "Film" ? Finish.Film :
-                    (pieces[4] == "Acrylic" ? Finish.Acrylic : Finish.Liquid);
+                    (pieces[4] == "Acrylic" ? Finish.Acrylic : pieces[4] == "Liquid" ? Finish.Liquid : Finish.Soft);
                 Transparency = Math.Max(0, Math.Min(100, transparency));
             }
             catch (IOException) { }

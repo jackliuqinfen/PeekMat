@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace PeekMat
 {
-    internal enum Finish { Liquid, Acrylic, Film }
+    internal enum Finish { Soft, Liquid, Acrylic, Film }
 
     // Everything is evaluated in screen pixels. The desktop layer is opaque even
     // when the highlight is completely gone, so icons cannot bleed through.
@@ -14,6 +14,7 @@ namespace PeekMat
         private readonly int width, height, radius, lip;
         private readonly float scale;
         private readonly bool acrylic, liquid;
+        internal readonly Vinyl Sheet;
         private readonly EdgeProfile[] edgeTable;
         private readonly int mapSize;
         private struct EdgeProfile
@@ -32,6 +33,11 @@ namespace PeekMat
             liquid = finish == Finish.Liquid;
             acrylic = finish != Finish.Film;
             radius = Math.Min(Math.Min(width, height) / 3, (int)((liquid ? 36 : acrylic ? 22 : 13) * scale));
+            if (finish == Finish.Soft)
+            {
+                radius = Vinyl.CornerRadius(width, height, scale);
+                Sheet = new Vinyl(size, scale);
+            }
             lip = Math.Min(radius, (int)Math.Ceiling((liquid ? 17 : acrylic ? 10 : 6) * scale));
             Pixels = new int[checked(width * height)];
             halo = new int[width];
@@ -106,6 +112,11 @@ namespace PeekMat
             int amount = (int)Math.Round(fade * (1.0 - Math.Pow(1.0 - opacity, 6)) * 256);
             int tint = (int)Math.Round(fade * opacity * opacity * 171);
             bool lit = amount > 0;
+            if (lit && Sheet != null)
+            {
+                Sheet.Draw(wallpaper, origin, mouse, strength, transparency, Pixels, 0, null);
+                return;
+            }
             double spread = lit ? PrepareLight(mouse, amount, tint) : 1.0;
             int stride = wallpaper.Bounds.Width;
             int dx = origin.X - wallpaper.Bounds.X;

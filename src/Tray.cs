@@ -9,7 +9,7 @@ namespace PeekMat
         private readonly NotifyIcon icon;
         private readonly Icon image;
         private readonly ContextMenuStrip menu;
-        private readonly ToolStripMenuItem toggle, liquid, glass, film;
+        private readonly ToolStripMenuItem toggle, soft, liquid, glass, film;
         private readonly ToolStripLabel value;
         private readonly TrackBar slider;
         private readonly MatWindow mat;
@@ -26,9 +26,11 @@ namespace PeekMat
             menu.Items.Add(Item(T("Move pointer to mat", "指针移到桌垫中心"), mat.Locate));
             menu.Items.Add(Item(T("Center on this screen", "移到此屏幕中间"), mat.Center));
             menu.Items.Add(new ToolStripSeparator());
+            soft = Item(T("Flexible PVC rug", "柔软 PVC 地毯"), delegate { mat.ChangeFinish(Finish.Soft); });
             liquid = Item(T("Liquid glass", "液态玻璃"), delegate { mat.ChangeFinish(Finish.Liquid); });
             glass = Item(T("Polished acrylic", "抛光亚克力"), delegate { mat.ChangeFinish(Finish.Acrylic); });
-            film = Item(T("Thin PVC", "轻薄 PVC"), delegate { mat.ChangeFinish(Finish.Film); });
+            film = Item(T("Flat film", "平铺薄膜"), delegate { mat.ChangeFinish(Finish.Film); });
+            menu.Items.Add(soft);
             menu.Items.Add(liquid);
             menu.Items.Add(glass);
             menu.Items.Add(film);
@@ -73,6 +75,7 @@ namespace PeekMat
         internal void Update()
         {
             toggle.Text = mat.Showing ? T("Uncover icons", "掀开桌垫，查看图标") : T("Cover icons", "盖回桌垫");
+            soft.Checked = mat.Material == Finish.Soft;
             liquid.Checked = mat.Material == Finish.Liquid;
             glass.Checked = mat.Material == Finish.Acrylic;
             film.Checked = mat.Material == Finish.Film;
@@ -93,12 +96,12 @@ namespace PeekMat
         {
             string key = registered ? "Ctrl + Alt + M" : T("Hotkey unavailable", "快捷键被占用");
             string text = T(
-                "Hover to catch the light. Drag the middle to move the mat, or any edge to resize it.\n\n" +
+                "Drag the middle to slide the rug. In flexible PVC mode, pull a corner inward to peek underneath. Release to let it settle. Hold Shift while dragging an edge to resize.\n\n" +
                 "Use Ctrl + mouse wheel over the mat or the slider to adjust hover transparency. 100% removes all reflections.\n\n" +
                 "Click the tray icon to uncover the files, then click again to cover them. " +
                 "You can also use the shortcut. Start PeekMat again to locate it.\n\n" +
                 "The mat is a visual cover. Your files stay on the desktop.",
-                "鼠标悬停时出现反光。拖中间移动，拖边缘或四角调整大小。\n\n" +
+                "柔软 PVC 地毯 · 抓住边角向内拖，掀开看看。松手后自然落下。拖中间移动整张地毯，按住 Shift 拖边缘或四角调整大小。\n\n" +
                 "在桌垫上按 Ctrl 滚动滚轮，或用菜单滑杆调整悬停透明度。100% 时连悬停反光也会消失。\n\n" +
                 "单击托盘图标或按快捷键掀开桌垫，再操作一次盖回。找不到桌垫时，重新运行 PeekMat 即可定位。\n\n" +
                 "桌垫只遮住图标，文件仍在原处。") + "\n\n" + key;

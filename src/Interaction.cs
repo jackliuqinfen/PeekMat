@@ -15,6 +15,9 @@ namespace PeekMat
         private float glow;
         private long enteredAt, lastFrame;
         private int wheel;
+        private SoftBody cloth;
+        private Point priorPointer, lastPressPoint;
+        private long lastClothTime, lastChange, lastPress = -5000;
 
         private Point Local(Point p) { return new Point(p.X - Box.X, p.Y - Box.Y); }
 
@@ -36,7 +39,7 @@ namespace PeekMat
 
         private void CheckPointer()
         {
-            if (!Showing || dragging || glass == null) return;
+            if (!Showing || dragging || cloth != null || glass == null) return;
             Native.PointI p;
             if (!Native.GetCursorPos(out p)) { Leave(); return; }
             Point local = Local(new Point(p.X, p.Y));
@@ -47,7 +50,7 @@ namespace PeekMat
 
         private void Hover(Point local)
         {
-            if (!Showing || dragging || glass == null || !glass.Contains(local)) return;
+            if (!Showing || dragging || cloth != null || glass == null || !glass.Contains(local)) return;
             if (!hovering)
             {
                 hovering = true;
@@ -64,6 +67,8 @@ namespace PeekMat
         private void Leave()
         {
             if (dragging || !hovering) return;
+            if (cloth != null && Box.Contains(Cursor.Position)) return;
+            cloth = null;
             hovering = false;
             glow = 0;
             frame.Stop();
@@ -71,13 +76,38 @@ namespace PeekMat
             Paint();
         }
 
-        private void StartDrag(Point p)
+        private Grip GripAt(Point p, bool shift)
+        {
+            return Material == Finish.Soft && !shift ? Grip.Move : Placement.Hit(Local(p), Box.Size, scale);
+        }
+
+        private void StartDrag(Point p, bool shift = false)
         {
             if (dragging || glass == null || !glass.Contains(Local(p))) return;
+            long now = clock.ElapsedMilliseconds;
+            if (cloth != null) EndMotion();
+            bool flatten = Material == Finish.Soft && !shift && now - lastPress < SystemInformation.DoubleClickTime &&
+                    Math.Abs(p.X-lastPressPoint.X)<SystemInformation.DoubleClickSize.Width &&
+                    Math.Abs(p.Y-lastPressPoint.Y)<SystemInformation.DoubleClickSize.Height;
+            lastPress = now;
+            lastPressPoint = p;
+            if (flatten)
+            {
+                lastPress = -5000;
+                CheckPointer();
+                Paint();
+                return;
+            }
             downPoint = p;
             dragStart = Box;
             dragArea = Screen.FromRectangle(dragStart).WorkingArea;
-            grip = Placement.Hit(Local(p), Box.Size, scale);
+            grip = GripAt(p,shift);
+            if (Material == Finish.Soft && grip == Grip.Move)
+            {
+                cloth = new SoftBody(Box.Size,scale,Local(p));
+                priorPointer = p;
+                lastClothTime = lastChange = now;
+            }
             hovering = true;
             dragging = true;
             glow = 1;
@@ -91,11 +121,51 @@ namespace PeekMat
         {
             Rectangle area = grip == Grip.Move ? Screen.FromPoint(p).WorkingArea : dragArea;
             Point delta = new Point(p.X - downPoint.X, p.Y - downPoint.Y);
+            if (cloth != null)
+            {
+                long now = clock.ElapsedMilliseconds;
+                if (p != priorPointer) lastChange = now;
+                else if (now - lastChange > 780) return;
+                Point translation = cloth.Translation(delta);
+                Rectangle placed = Placement.Drag(dragStart, translation, Grip.Move, area, scale);
+                if (placed.Size != dragStart.Size)
+                {
+                    // A smaller display cannot fit the previous grid.
+                    EndMotion();
+                    Box = placed;
+                    SaveSoon();
+                    Paint();
+                    return;
+                }
+                Box = placed;
+                AdvanceSheet(now, new PointF(p.X-priorPointer.X, p.Y-priorPointer.Y));
+                priorPointer = p;
+                Paint();
+                return;
+            }
             Rectangle next = Placement.Drag(dragStart, delta, grip, area, scale);
             if (next == Box && light == (PointF)Local(p)) return;
             Box = next;
             light = Local(p);
             Paint();
+        }
+
+        private void AdvanceSheet(long now, PointF travel)
+        {
+            Point displacement = new Point(Box.X-dragStart.X, Box.Y-dragStart.Y);
+            cloth.Advance((now-lastClothTime)*.001f,displacement,travel);
+            lastClothTime = now;
+        }
+
+        private void EndMotion()
+        {
+            if (dragging) SaveSoon();
+            dragging = false;
+            cloth = null;
+            if (Native.GetCapture() == Handle) Native.ReleaseCapture();
+            frame.Stop();
+            hovering = false;
+            glow = 0;
         }
 
         private void StopDrag()
@@ -104,6 +174,13 @@ namespace PeekMat
             dragging = false;
             if (Native.GetCapture() == Handle) Native.ReleaseCapture();
             SaveSoon();
+            if (cloth != null)
+            {
+                cloth.Release();
+                lastClothTime = clock.ElapsedMilliseconds;
+                frame.Start();
+                return;
+            }
             Track();
             CheckPointer();
         }
@@ -115,6 +192,26 @@ namespace PeekMat
                 MoveDrag(Cursor.Position);
                 // A non-activating window can lose button-up during a fast drag.
                 if (Native.GetAsyncKeyState(1) >= 0) StopDrag();
+                return;
+            }
+            if (cloth != null)
+            {
+                AdvanceSheet(clock.ElapsedMilliseconds,PointF.Empty);
+                if (cloth.Done)
+                {
+                    cloth=null;
+                    frame.Stop();
+                    hovering=false;
+                    glow=0;
+                    CheckPointer();
+                    if (hovering)
+                    {
+                        glow=1;
+                        light=lastPoint;
+                        enteredAt=clock.ElapsedMilliseconds-200;
+                    }
+                }
+                Paint();
                 return;
             }
             CheckPointer();
@@ -145,7 +242,9 @@ namespace PeekMat
                     message.Result = new IntPtr(3); // MA_NOACTIVATE
                     return;
                 case Native.SetCursor:
-                    Cursor.Current = CursorFor(dragging ? grip : Placement.Hit(Local(Cursor.Position), Box.Size, scale));
+                    Grip over = dragging ? grip : GripAt(Cursor.Position, (Control.ModifierKeys & Keys.Shift) != 0);
+                    Cursor.Current = Material == Finish.Soft && over == Grip.Move && !dragging
+                        ? Cursors.Hand : CursorFor(over);
                     message.Result = new IntPtr(1);
                     return;
                 case Native.MouseMove:
@@ -155,7 +254,7 @@ namespace PeekMat
                     Leave();
                     return;
                 case Native.LeftDown:
-                    StartDrag(Cursor.Position);
+                    StartDrag(Cursor.Position, (message.WParam.ToInt64() & 4) != 0);
                     return;
                 case Native.LeftUp:
                     if (dragging) MoveDrag(Cursor.Position);
@@ -166,7 +265,7 @@ namespace PeekMat
                     StopDrag();
                     return;
                 case Native.RightUp:
-                    if (!dragging && tray != null) { Leave(); tray.OpenAt(Cursor.Position); }
+                    if (!dragging && tray != null) { EndMotion(); Paint(); tray.OpenAt(Cursor.Position); }
                     return;
                 case Native.MouseWheel:
                     if ((message.WParam.ToInt64() & 8) != 0)

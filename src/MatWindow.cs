@@ -16,6 +16,8 @@ namespace PeekMat
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private Tray tray;
         private Surface canvas;
+        private Surface movingCanvas;
+        private int[] movingPixels;
         private Glass glass;
         private Backdrop background;
         private float scale = 1;
@@ -94,7 +96,7 @@ namespace PeekMat
         internal void Refresh()
         {
             refreshDelay.Stop();
-            StopDrag();
+            EndMotion();
             scale = WindowScale();
             Rectangle area = Screen.FromRectangle(Box).WorkingArea;
             Box = Placement.Fit(Box, area, scale);
@@ -113,8 +115,29 @@ namespace PeekMat
                 glass = null;
             }
             if (glass == null) glass = new Glass(Box.Size, Material, scale);
+            if (cloth != null && glass.Sheet != null)
+            {
+                int pad = glass.Sheet.Margin;
+                int w = Box.Width + pad*2, h = Box.Height + pad*2;
+                if (movingCanvas == null || movingCanvas.Width != w || movingCanvas.Height != h)
+                {
+                    ClearMovingCanvas();
+                    movingCanvas = new Surface(w,h);
+                    movingPixels = new int[checked(w*h)];
+                }
+                glass.Sheet.Draw(background,Box.Location,cloth.Tip,1,Transparency,movingPixels,pad,cloth);
+                movingCanvas.Present(Handle,new Point(Box.Left-pad,Box.Top-pad),movingPixels);
+                return;
+            }
             glass.Draw(background, Box.Location, light, hovering || dragging ? glow : 0, Transparency);
             canvas.Present(Handle, Box.Location, glass.Pixels);
+        }
+
+        private void ClearMovingCanvas()
+        {
+            if (movingCanvas != null) movingCanvas.Dispose();
+            movingCanvas = null;
+            movingPixels = null;
         }
 
         // Sit immediately above the Explorer desktop. No parent change, injected
@@ -167,7 +190,7 @@ namespace PeekMat
         {
             if (Showing)
             {
-                StopDrag();
+                EndMotion();
                 frame.Stop();
                 hovering = false;
                 glow = 0;
@@ -191,7 +214,7 @@ namespace PeekMat
 
         internal void Center()
         {
-            StopDrag();
+            EndMotion();
             Box = Placement.Center(Box.Size, Screen.FromPoint(Cursor.Position).WorkingArea);
             if (!Showing) Toggle();
             else ShowAtDesktop();
@@ -201,6 +224,7 @@ namespace PeekMat
         internal void ChangeFinish(Finish finish)
         {
             if (Material == finish) return;
+            EndMotion();
             prefs.Finish = finish;
             glass = null;
             Paint();
@@ -235,6 +259,7 @@ namespace PeekMat
             saveDelay.Dispose();
             if (tray != null) tray.Dispose();
             if (Handle != IntPtr.Zero) DestroyHandle();
+            ClearMovingCanvas();
             if (canvas != null) canvas.Dispose();
         }
     }

@@ -111,6 +111,78 @@ namespace PeekMat
             Require(Placement.Fit(start, small, 2) == small, "Tiny work area.");
         }
 
+        private static void TestSoftBody()
+        {
+            var backdrop = Pattern(new Rectangle(-300, -220, 1300, 920));
+            var size = new Size(720,430);
+            var sheet = new Glass(size, Finish.Soft, 1);
+            int pad=sheet.Sheet.Margin, stride=size.Width+pad*2;
+            int[] map=new int[stride*(size.Height+2*pad)];
+            var origin=new Point(-100,40);
+            foreach (var grip in new [] { new Point(12,12), new Point(708,12),
+                       new Point(12,418), new Point(708,418), new Point(360,10), new Point(10,215) })
+            {
+                var body=new SoftBody(size,1,grip);
+                var target=new Point(size.Width/2-grip.X,size.Height/2-grip.Y);
+                for(int i=0;i<50;i++)
+                {
+                    int k=Math.Min(30,i);
+                    var d=new Point(k*target.X/30,k*target.Y/30);
+                    var shift=body.Translation(d);
+                    Require(shift==Point.Empty,"Peeking should leave the rug in place.");
+                    body.Advance(1f/60,shift,PointF.Empty);
+                }
+                sheet.Sheet.Draw(backdrop,origin,body.Tip,1,72,map,pad,body);
+                Require((uint)map[(pad+grip.Y)*stride+pad+grip.X]>>24<128,"No exposed corner.");
+                int opposite=(pad+size.Height-grip.Y)*stride+pad+size.Width-grip.X;
+                Require((uint)map[opposite]>>24==255,"The far side lifted unexpectedly.");
+                Require(Array.Exists(body.Nodes,delegate(SoftBody.Particle p){return p.Z>48;}),"No depth.");
+                int litShadow=0;
+                foreach(int color in map)
+                {
+                    int a=(int)((uint)color>>24);
+                    if(a>0 && a<255) litShadow++;
+                    if(a<(color&255)||a<((color>>8)&255)||a<((color>>16)&255))
+                        throw new Exception("Shadow alpha is not premultiplied.");
+                }
+                Require(litShadow>0,"Missing soft shadow.");
+                body.Release();
+                for(int j=0;j<48 && !body.Done;j++)body.Advance(1f/60,Point.Empty,PointF.Empty);
+                Require(body.Done,"Rug failed to settle.");
+                float maxHeight=0;
+                foreach(var p in body.Nodes)maxHeight=Math.Max(maxHeight,p.Z);
+                Require(maxHeight<1,"Residual buckle.");
+                sheet.Draw(backdrop,origin,grip,0,72);
+                Exact(sheet,backdrop,origin,size);
+            }
+            var mid=new SoftBody(size,1,new Point(360,215));
+            var pull=new Point(280,75);
+            Require(mid.Translation(pull)==pull,"Center drag must translate.");
+            mid.Advance(1f/60,pull,pull);
+            Require(mid.Nodes[0].X<-10,"Missing inertia.");
+            var rng=new Random(42);
+            for(int i=0;i<90;i++)
+            {
+                var move=new Point(rng.Next(-1600,1601),rng.Next(-900,901));
+                mid.Advance(i%3==0?.125f:1f/120,mid.Translation(move),move);
+                foreach(var p in mid.Nodes)
+                    if (float.IsNaN(p.X+p.Y+p.Z)||p.Z<0||Math.Abs(p.X)>2500||Math.Abs(p.Y)>2000)
+                        throw new Exception("Unstable high-speed drag.");
+            }
+            foreach(float scale in new[]{1f,1.5f,2f})
+            {
+                var small=new SoftBody(new Size(180,135),scale,new Point(12,11));
+                for(int i=0;i<24;i++)
+                {
+                    var delta=new Point(5*i,3*i);
+                    small.Advance(1f/30,small.Translation(delta),new PointF(5,3));
+                }
+                small.Release();
+                for(int i=0;i<22;i++)small.Advance(1f/30,Point.Empty,PointF.Empty);
+                Require(small.Done,"Small mat did not settle.");
+            }
+        }
+
         private static void TestPreferences()
         {
             string p = Path.Combine(Path.GetTempPath(), "PeekMat-test-" + Guid.NewGuid().ToString("N"));
@@ -129,7 +201,7 @@ namespace PeekMat
                 File.WriteAllText(p, "1,2,2147483647,-200,Film,50");
                 var corrupt = new Preferences(p);
                 corrupt.Load();
-                Require(corrupt.Bounds.IsEmpty && corrupt.Finish == Finish.Liquid, "Unsafe geometry accepted.");
+                Require(corrupt.Bounds.IsEmpty && corrupt.Finish == Finish.Soft, "Unsafe geometry accepted.");
             }
             finally
             {
@@ -145,6 +217,7 @@ namespace PeekMat
             {
                 TestGlass();
                 TestPlacement();
+                TestSoftBody();
                 TestPreferences();
                 Console.WriteLine("PASS: {0} checks, {1:N0} covered pixels verified.", assertions, compared);
                 return 0;

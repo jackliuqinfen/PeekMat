@@ -9,8 +9,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("A wallpaper-matched desk mat for Windows")]
 [assembly: AssemblyCompany("jackliuqinfen")]
 [assembly: AssemblyCopyright("Copyright © 2026 jackliuqinfen")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 
 namespace PeekMat
 {
